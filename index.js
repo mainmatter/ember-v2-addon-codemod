@@ -7,14 +7,14 @@ import addMissingFiles from './lib/tasks/add-missing-files.js';
 import checkGitStatus from './lib/tasks/check-git-status.js';
 import ensureNoUnsupportedDeps from './lib/tasks/ensure-no-unsupported-deps.js';
 import ensureV2Addons from './lib/tasks/ensure-v2-addons.js';
-import moveIndex from './lib/tasks/move-index.js';
+import moveFiles from './lib/tasks/move-files.js';
 import transformFiles from './lib/tasks/transform-files.js';
 import removeLingeringFiles from './lib/tasks/remove-lingering-files.js';
 import updatePackageJson from './lib/tasks/update-package-json.js';
-import { checkModulePrefixMisMatch } from './lib/tasks/check-modulePrefix-mismatch.js';
 import { detectTypescript } from './lib/utils/detect-typescript.js';
 import { isExit } from './lib/utils/exit.js';
 import { run } from './lib/utils/run.js';
+import removeAppFiles from './lib/tasks/remove-app-files.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(await readFile(join(__dirname, 'package.json'), 'utf8'));
@@ -29,11 +29,6 @@ program
   .option(
     '--skip-git',
     'pursue the execution even when not working in a clean git repository',
-    false,
-  )
-  .option(
-    '--embroider-webpack',
-    'indicate the app to migrate uses @embroider/webpack to build',
     false,
   )
   .addOption(
@@ -71,14 +66,13 @@ await program.parseAsync();
 const options = program.opts();
 
 try {
-  console.log(`\n🐹 Moving ${appPkg.name} to Vite\n`);
+  console.log(`\n🐹 Moving ${appPkg.name} to the new addon blueprint\n`);
 
   // Tasks order is important
   if (!options.skipGit) {
     await run('Checking Git status', checkGitStatus, options);
   }
 
-  await run('Checking modulePrefix', checkModulePrefixMisMatch, options);
   await run(
     'Checking for unsupported dependencies',
     ensureNoUnsupportedDeps,
@@ -90,7 +84,8 @@ try {
   }
 
   await run('Creating new required files...', addMissingFiles, options);
-  await run('Moving index.html', moveIndex, options);
+  await run('Moving files', moveFiles, options);
+  await run('Removing app re-exports', removeAppFiles, options);
 
   await run('Running code replacements...', transformFiles, options);
   await run('Updating package.json', updatePackageJson, options);

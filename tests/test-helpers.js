@@ -11,19 +11,19 @@ export async function getCliPath(version) {
   return join(dirname(await packageUp({ cwd: path })), 'bin', 'ember');
 }
 
-export async function generateEmberApp(
+export async function generateEmberAddon(
   tmpDir,
   version,
   packages,
   cliPath,
   cliOptions,
 ) {
-  console.log(`🤖 generating ember app for version ${version} 🐹`);
-  const cwd = join(tmpDir, 'test-app');
+  console.log(`🤖 generating ember addon for version ${version} 🐹`);
+  const cwd = join(tmpDir, 'test-addon');
 
   await execaNode({
     cwd: tmpDir,
-  })`${cliPath} new test-app ${cliOptions}`;
+  })`${cliPath} addon test-addon ${cliOptions}`;
   await execa({ cwd })`pnpm i`;
   if (packages?.length) {
     await execa({ cwd })`pnpm i --save-dev ${packages}`;
@@ -34,7 +34,7 @@ export async function generateEmberApp(
 }
 
 export async function testEmber(cwd, expect, testemPort) {
-  console.log('🤖 testing ember app 🐹');
+  console.log('🤖 testing ember addon 🐹');
   await execa({
     cwd,
     env: {
@@ -71,9 +71,6 @@ export async function applyPatches(cwd, patchedDependencies) {
 
 export async function runCodemod(cwd, codemodOptions) {
   console.log('🤖 running ember-vite-codemod 🐹');
-  // ember-fetch is part of the classic app blueprint, but
-  // removing it is a prerequisite to running the codemod.
-  await execa({ cwd })`pnpm uninstall ember-fetch`;
 
   const updateScriptPath = join(__dirname, '../index.js');
   await execaNode({
@@ -125,32 +122,36 @@ export async function testWithTestem(cwd, expect, testemPort) {
 }
 
 export const testVersions = [
-  [
-    'ember-cli-3.28',
-    [
-      'ember-data@^5.3.0',
-      'ember-inflector',
-      'ember-cli@~4.12.0',
-      'ember-auto-import@^2.0.0', // ember 3.28 came with ember-auto-import@1 which is too old
-      'webpack@^5.0.0', // ember-auto-import@2 needs webpack
-      'ember-welcome-page@^7.0.2', // we're importing from welcome page for the production test and we need the import location to be stable
-    ],
-  ],
-  [
-    'ember-cli-4.4',
-    ['ember-data@^5.3.0', 'ember-inflector', 'ember-cli@~4.12.0'],
-  ],
-  [
-    'ember-cli-4.8',
-    ['ember-data@^5.3.0', 'ember-inflector', 'ember-cli@~4.12.0'], // ember-cli 4.12 is the earliest version that will work
-  ],
-  ['ember-cli-4.12', ['ember-data@^5.3.0', 'ember-inflector']], // ember-cli 5.3 is currently the earliest version that can support Vite, and needs ember-inflector installed
-  // // test helpers seems to be broken for most ember versions 😭
-  ['ember-cli-5.4', ['@ember/test-helpers@latest']],
-  ['ember-cli-5.8', ['@ember/test-helpers@latest']],
-  ['ember-cli-5.12', ['@ember/test-helpers@latest']],
-  ['ember-cli-6.4'],
-  ['ember-cli-latest'],
+  // TODO uncomment more of this as we make progress
+  // [
+  //   'ember-cli-3.28',
+  //   [
+  //     'ember-data@^5.3.0',
+  //     'ember-inflector',
+  //     'ember-cli@~4.12.0',
+  //     'ember-auto-import@^2.0.0', // ember 3.28 came with ember-auto-import@1 which is too old
+  //     'webpack@^5.0.0', // ember-auto-import@2 needs webpack
+  //     'ember-welcome-page@^7.0.2', // we're importing from welcome page for the production test and we need the import location to be stable
+  //   ],
+  // ],
+  // [
+  //   'ember-cli-4.4',
+  //   ['ember-data@^5.3.0', 'ember-inflector', 'ember-cli@~4.12.0'],
+  // ],
+  // [
+  //   'ember-cli-4.8',
+  //   ['ember-data@^5.3.0', 'ember-inflector', 'ember-cli@~4.12.0'], // ember-cli 4.12 is the earliest version that will work
+  // ],
+  // ['ember-cli-4.12', ['ember-data@^5.3.0', 'ember-inflector']], // ember-cli 5.3 is currently the earliest version that can support Vite, and needs ember-inflector installed
+  // // // test helpers seems to be broken for most ember versions 😭
+  // ['ember-cli-5.4', ['@ember/test-helpers@latest']],
+  // ['ember-cli-5.8', ['@ember/test-helpers@latest']],
+  // ['ember-cli-5.12', ['@ember/test-helpers@latest']],
+  // ['ember-cli-6.4'],
+  // ['ember-cli-6.8'],
+  // ['ember-cli-6.12'],
+  ['ember-cli-7.0'],
+  // ['ember-cli-latest'],
 ];
 
 let port = 7357;
@@ -167,10 +168,10 @@ export async function executeTest(
   codemodOptions,
 ) {
   let tmpobj = tmp.dirSync({ unsafeCleanup: true });
-  const cwd = join(tmpobj.name, 'test-app');
+  const cwd = join(tmpobj.name, 'test-addon');
   const cliPath = await getCliPath(version);
 
-  await generateEmberApp(tmpobj.name, version, packages, cliPath, cliOptions);
+  await generateEmberAddon(tmpobj.name, version, packages, cliPath, cliOptions);
   await testEmber(cwd, expect, testemPort);
   await runCodemod(cwd, codemodOptions);
   await testEmber(cwd, expect, testemPort);
