@@ -1,11 +1,11 @@
 {
-  "name": "ember-vite-codemod",
-  "version": "1.8.0",
+  "name": "ember-v2-addon-codemod",
+  "version": "0.0.0",
   "description": "",
   "keywords": [],
   "repository": {
     "type": "git",
-    "url": "git@github.com:mainmatter/ember-vite-codemod.git"
+    "url": "git@github.com:mainmatter/ember-v2-addon-codemod.git"
   },
   "license": "MIT",
   "author": "",
