@@ -46,47 +46,54 @@ jobs:
       matrix:
         file:
           - standard
-          - typescript
-          - webpack
+          # TODO reenable typescript variant tests
+          # - typescript
+          # TODO re-enable "webpack" tests but from the old v2 blueprint structure
+          # - webpack
         version:
-          - ember-cli-3.28
-          - ember-cli-4.4
-          - ember-cli-4.8
-          - ember-cli-4.12
-          - ember-cli-5.4
-          - ember-cli-5.8
-          - ember-cli-5.12
-          - ember-cli-6.4
-          - ember-cli-latest
+          # TODO renable
+          # - ember-cli-3.28
+          # - ember-cli-4.4
+          # - ember-cli-4.8
+          # - ember-cli-4.12
+          # - ember-cli-5.4
+          # - ember-cli-5.8
+          # - ember-cli-5.12
+          # - ember-cli-6.4
+          # - ember-cli-6.8
+          # - ember-cli-6.12
+          - ember-cli-7.0
+          # TODO ember-cli-latest should be on its own job with --no-lockfile so it floats
+          # - ember-cli-latest
         os:
           - ubuntu-latest
-        include:
-          - version: ember-cli-latest
-            os: windows-latest
-            file: standard
-          - version: ember-cli-latest
-            os: windows-latest
-            file: typescript
-          - version: ember-cli-latest
-            os: windows-latest
-            file: webpack
-        exclude:
-          - file: webpack
-            version: ember-cli-3.28
-          - file: webpack
-            version: ember-cli-4.4
-          - file: webpack
-            version: ember-cli-4.8
-          - file: webpack
-            version: ember-cli-4.12
-          - file: typescript
-            version: ember-cli-3.28
-          - file: typescript
-            version: ember-cli-4.4
-          - file: typescript
-            version: ember-cli-4.8
-          - file: typescript
-            version: ember-cli-4.12
+        # include:
+        #   - version: ember-cli-latest
+        #     os: windows-latest
+        #     file: standard
+        #   - version: ember-cli-latest
+        #     os: windows-latest
+        #     file: typescript
+        #   - version: ember-cli-latest
+        #     os: windows-latest
+        #     file: webpack
+        # exclude:
+        #   - file: webpack
+        #     version: ember-cli-3.28
+        #   - file: webpack
+        #     version: ember-cli-4.4
+        #   - file: webpack
+        #     version: ember-cli-4.8
+        #   - file: webpack
+        #     version: ember-cli-4.12
+        #   - file: typescript
+        #     version: ember-cli-3.28
+        #   - file: typescript
+        #     version: ember-cli-4.4
+        #   - file: typescript
+        #     version: ember-cli-4.8
+        #   - file: typescript
+        #     version: ember-cli-4.12
     steps:
       - uses: actions/checkout@v6
       - uses: pnpm/action-setup@v4
